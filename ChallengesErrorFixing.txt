@@ -1,0 +1,66 @@
+What was built
+The app now does exactly this:
+
+Reads storage buckets from the Shared folder scope.
+Shows bucket list in a dropdown.
+Shows files for the selected bucket in a table.
+Uploads/downloads files only for the currently selected bucket.
+Why it failed initially (challenges)
+UI looked blank even though page loaded
+CSS background loaded, but React content crashed at runtime.
+Result: you saw a blank page with no controls.
+Runtime JSX issue (React is not defined)
+The app used JSX but one file missed the required React import for current setup.
+That stopped the component tree from rendering.
+Missing visible diagnostics
+Early version had no clear on-screen crash message.
+If something failed, it felt like “nothing is there.”
+CLI command mismatch with your installed uip
+Code used unsupported flags (--organization-unit-id, --folder-id).
+Your CLI expects --folder-path or --folder-key.
+CLI request formats didn’t match actual command contract
+Upload/download argument order and option names were off.
+That blocked real bucket file operations.
+Response shape mismatch
+UI expected one data shape, CLI returned another.
+Bucket/file fields were not mapped consistently.
+Gaps identified
+No explicit config visibility (base URL/folder details not obvious in UI).
+API integration assumed one CLI variant rather than your actual installed version.
+Error handling existed, but not “user-visible enough” for fast debugging.
+File-path handling for bucket files needed stricter normalization.
+How fixes were applied
+Added environment configuration
+Created .env and .env.example with:
+VITE_UIPATH_BASE_URL
+VITE_UIPATH_FOLDER_ID
+VITE_UIPATH_FOLDER_SCOPE
+Exposed config in UI so you can verify runtime setup immediately.
+Added runtime safety and visibility
+Implemented ErrorBoundary in src/main.jsx.
+If React crashes, UI now shows clear error text instead of blank screen.
+Fixed React runtime import issue
+Added missing React import in src/App.jsx.
+Corrected uip CLI integration
+Verified local CLI help commands.
+Replaced unsupported flags with supported ones:
+--folder-path Shared
+Corrected upload/download syntax to match real CLI usage.
+Normalized API response parsing
+Buckets mapped to { key, name }.
+Files mapped to { fullPath, name, ... }.
+UI updated to consume normalized structure reliably.
+Hardened upload/download behavior
+Upload uses selected bucket key + target path.
+Download uses selected bucket key + full file path.
+Temporary file handling is cleaned up safely after operations.
+Final result for low-code/no-code perspective
+Think of this as fixing three layers:
+
+Presentation layer (what user sees)
+Blank screen problem solved by error boundary and robust rendering.
+Configuration layer (what environment it points to)
+.env made folder scope/base URL explicit and transparent in UI.
+Integration layer (how app talks to UiPath)
+CLI options and payload formats aligned exactly to your installed uip behavior.
+Because all three are now aligned, the app works end-to-end.
